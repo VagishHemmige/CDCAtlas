@@ -33,6 +33,16 @@ geographic unit: the Census tract or block group.
    (or, with `to = "block group"`, its block groups) using Census
    populations.
 
+The diagram shows how the steps fit together, what each one downloads, and
+its options, with the default first:
+
+[![Flow diagram of the CDCAtlas pipeline. get_atlas() downloads CDC AtlasPlus county rows. impute_suppressed() fills in rows marked "Data suppressed" from CDC's state totals (the state rate); with population = "acs" it also uses Census ACS populations, and with fit_to = "county_total" CDC's unstratified county totals. Its result is county counts, published or modeled. no_county_cases() subtracts the county counts from the state totals, giving the cases in no county row by state and stratum, withheld where that could be one county's count. extrapolate_from_county() shares the county counts across tracts or block groups in proportion to Census ACS populations, with a crosswalk from 2010 tracts to CDC's current counties for Connecticut and Alaska with ACS 2010 to 2019; with no_county = "spread" it also shares the cases in no county row. It returns modeled tract or block group estimates and a list of county rows it could not share, with the reason. Each function's box lists its options: the default first, then the alternatives.](../reference/figures/pipeline.svg)](../reference/figures/pipeline.svg)
+
+Grey ellipses are public data the functions download. Blue boxes are the
+functions, listing each option's default and, in grey, its alternatives.
+Orange notes are results that contain modeled values. Dashed arrows are used
+only with the option named on them. Select the diagram to open it full size.
+
 This article uses tracts throughout; block groups work the same way.
 
 The basic idea is:

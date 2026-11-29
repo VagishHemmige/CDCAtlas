@@ -1,0 +1,112 @@
+// The CDCAtlas pipeline, with the options that change its numbers (#191).
+// Rendered to man/figures/pipeline.svg by data-raw/pipeline-diagram.R.
+//
+// Conventions (the key is in the caption where the figure is used):
+//   - grey ellipses: public data the functions download;
+//   - blue boxes: package functions, each option's default first and in
+//     black, the alternatives after it in grey;
+//   - orange notes: results that contain modeled values;
+//   - solid arrows: used with the default options; dashed arrows: used only
+//     with the option named on the arrow.
+// Keep the option names and defaults in step with the functions' help pages.
+
+digraph cdcatlas_pipeline {
+
+  graph [
+    rankdir = TB
+    ranksep = 0.45
+    nodesep = 0.2
+    fontname = "Helvetica"
+    bgcolor = "white"
+    pad = 0.2
+  ]
+  node [fontname = "Helvetica" fontsize = 16]
+  edge [fontname = "Helvetica" fontsize = 14 color = "#555555" arrowsize = 0.7]
+
+  // Public data -----------------------------------------------------------
+
+  node [shape = ellipse style = filled fillcolor = "#E6E6E6" color = "#999999"
+        margin = "0.08,0.04"]
+
+  cdc_county [label = "CDC AtlasPlus\ncounty rows"]
+  cdc_state  [label = "CDC AtlasPlus\nstate totals"]
+  cdc_total  [label = "CDC AtlasPlus\ncounty totals,\nunstratified" style = "filled,dashed"]
+  acs        [label = "Census ACS\n5-year populations"]
+  crosswalk  [label = "Crosswalk from 2010 tracts,\nConnecticut and Alaska\n(ACS 2010 to 2019)"]
+
+  // Functions -------------------------------------------------------------
+
+  node [shape = box style = "rounded,filled" fillcolor = "#E8F1FF" color = "#7A9CC6"
+        margin = "0.12,0.06"]
+
+  get_atlas [label = <
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+    <TR><TD COLSPAN="2"><B>get_atlas()</B></TD></TR>
+    <TR><TD ALIGN="LEFT" COLSPAN="2">geography = "county"</TD></TR>
+    <TR><TD ALIGN="LEFT">stratify_by = NULL</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "sex", "age", "race"</FONT></TD></TR>
+    </TABLE>>]
+
+  impute [label = <
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+    <TR><TD COLSPAN="2"><B>impute_suppressed()</B></TD></TR>
+    <TR><TD COLSPAN="2">Fills in rows marked "Data suppressed"</TD></TR>
+    <TR><TD ALIGN="LEFT">method = "state_rate"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "zero"</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">cap = 4</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or another value; Inf for none</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">population = "cdc"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "acs"</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">fit_to = "none"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "county_total" (HIV by sex or age)</FONT></TD></TR>
+    </TABLE>>]
+
+  no_county [label = <
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+    <TR><TD COLSPAN="2"><B>no_county_cases()</B></TD></TR>
+    <TR><TD COLSPAN="2">State total minus its county counts</TD></TR>
+    </TABLE>>]
+
+  extrapolate [label = <
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
+    <TR><TD COLSPAN="2"><B>extrapolate_from_county()</B></TD></TR>
+    <TR><TD COLSPAN="2">Shares each county's count by population</TD></TR>
+    <TR><TD ALIGN="LEFT">to = "tract"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "block group"</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">ages = "auto" (13+ for HIV)</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "13+", "all"</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">empty_strata = "total"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "equal", "none"</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">race_table = "B03002"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "B01001"</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">unknown_race, unknown_age = "report"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "redistribute"</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">no_county = "report"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "spread"</FONT></TD></TR>
+    </TABLE>>]
+
+  // Results ---------------------------------------------------------------
+
+  node [shape = note style = filled fillcolor = "#FCE5CD" color = "#D9A066"
+        margin = "0.1,0.05"]
+
+  county_out    [label = "County counts:\npublished, plus modeled\nwhere suppressed\n(cases_source)"]
+  remainder_out [label = "Cases in no county row,\nby state and stratum\n(withheld where it could be\none county's count)"]
+  area_out      [label = "Tract or block group\nestimates (modeled)"]
+  not_alloc_out [label = "County rows not shared,\nwith the reason\n(attribute not_allocated)" fillcolor = "#F2F2F2" color = "#999999"]
+
+  // Flow ------------------------------------------------------------------
+
+  {rank = same; cdc_county; cdc_total; cdc_state; acs; crosswalk}
+
+  cdc_county -> get_atlas
+  get_atlas  -> impute
+  cdc_state  -> impute [label = " state rate"]
+  cdc_total  -> impute [style = dashed label = " fit_to =\n \"county_total\""]
+  impute     -> county_out
+
+  county_out -> no_county
+  cdc_state  -> no_county
+  no_county  -> remainder_out
+
+  county_out    -> extrapolate
+  acs           -> extrapolate
+  crosswalk     -> extrapolate
+  acs           -> impute [style = dashed label = " population\n = \"acs\""]
+  remainder_out -> extrapolate [style = dashed label = " no_county\n = \"spread\""]
+
+  extrapolate -> area_out
+  extrapolate -> not_alloc_out
+
+  {rank = same; area_out; not_alloc_out}
+
+}
