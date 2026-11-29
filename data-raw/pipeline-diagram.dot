@@ -2,9 +2,11 @@
 // Rendered to man/figures/pipeline.svg by data-raw/pipeline-diagram.R.
 //
 // Conventions (the key is in the caption where the figure is used):
-//   - grey ellipses: public data the functions download;
-//   - blue boxes: package functions, each option's default first and in
-//     black, the alternatives after it in grey;
+//   - grey ellipses: public data the functions download; the white ellipse:
+//     data shipped with the package;
+//   - blue boxes: package functions, each option that changes the numbers
+//     with its default first and in black, the alternatives after it in grey
+//     (the help pages have every argument);
 //   - orange notes: results that contain modeled values;
 //   - solid arrows: used with the default options; dashed arrows: used only
 //     with the option named on the arrow.
@@ -32,7 +34,7 @@ digraph cdcatlas_pipeline {
   cdc_state  [label = "CDC AtlasPlus\nstate totals"]
   cdc_total  [label = "CDC AtlasPlus\ncounty totals,\nunstratified" style = "filled,dashed"]
   acs        [label = "Census ACS\n5-year populations"]
-  crosswalk  [label = "Crosswalk from 2010 tracts,\nConnecticut and Alaska\n(ACS 2010 to 2019)"]
+  crosswalk  [label = "Crosswalk from 2010 tracts,\nConnecticut and Alaska\n(ACS 2010 to 2019),\nshipped with the package" fillcolor = "white"]
 
   // Functions -------------------------------------------------------------
 
@@ -42,7 +44,7 @@ digraph cdcatlas_pipeline {
   get_atlas [label = <
     <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2">
     <TR><TD COLSPAN="2"><B>get_atlas()</B></TD></TR>
-    <TR><TD ALIGN="LEFT" COLSPAN="2">geography = "county"</TD></TR>
+    <TR><TD ALIGN="LEFT">geography = "county"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">required here</FONT></TD></TR>
     <TR><TD ALIGN="LEFT">stratify_by = NULL</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "sex", "age", "race"</FONT></TD></TR>
     </TABLE>>]
 
@@ -52,8 +54,10 @@ digraph cdcatlas_pipeline {
     <TR><TD COLSPAN="2">Fills in rows marked "Data suppressed"</TD></TR>
     <TR><TD ALIGN="LEFT">method = "state_rate"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "zero"</FONT></TD></TR>
     <TR><TD ALIGN="LEFT">cap = 4</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or another value; Inf for none</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">floor = 0</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or another value</FONT></TD></TR>
     <TR><TD ALIGN="LEFT">population = "cdc"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "acs"</FONT></TD></TR>
     <TR><TD ALIGN="LEFT">fit_to = "none"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "county_total" (HIV by sex or age)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">unestimated = "na"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "zero"</FONT></TD></TR>
     </TABLE>>]
 
   no_county [label = <
@@ -71,7 +75,10 @@ digraph cdcatlas_pipeline {
     <TR><TD ALIGN="LEFT">empty_strata = "total"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "equal", "none"</FONT></TD></TR>
     <TR><TD ALIGN="LEFT">race_table = "B03002"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "B01001"</FONT></TD></TR>
     <TR><TD ALIGN="LEFT">unknown_race, unknown_age = "report"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "redistribute"</FONT></TD></TR>
-    <TR><TD ALIGN="LEFT">no_county = "report"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "spread"</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">no_county = "report"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "spread" (adds the remainder to county counts)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">spread_by = "population"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "cases" (with "spread")</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">acs_year = NULL (each data year)</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or one year</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">unestimated, missing_population = "leave out"</TD><TD ALIGN="LEFT"><FONT COLOR="#6B6B6B">or "error"</FONT></TD></TR>
     </TABLE>>]
 
   // Results ---------------------------------------------------------------
@@ -98,15 +105,17 @@ digraph cdcatlas_pipeline {
   cdc_state  -> no_county
   no_county  -> remainder_out
 
-  county_out    -> extrapolate
-  acs           -> extrapolate
-  crosswalk     -> extrapolate
-  acs           -> impute [style = dashed label = " population\n = \"acs\""]
-  remainder_out -> extrapolate [style = dashed label = " no_county\n = \"spread\""]
+  county_out -> extrapolate
+  cdc_state  -> extrapolate
+  acs        -> extrapolate
+  crosswalk  -> extrapolate
+  acs        -> impute [style = dashed label = " population\n = \"acs\""]
 
   extrapolate -> area_out
   extrapolate -> not_alloc_out
+  extrapolate -> remainder_out [label = " also as attribute\n no_county_cases"]
 
-  {rank = same; area_out; not_alloc_out}
+  {rank = same; no_county; extrapolate}
+  {rank = same; area_out; not_alloc_out; remainder_out}
 
 }

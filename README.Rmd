@@ -72,12 +72,14 @@ and [About CDC AtlasPlus data](https://vagishhemmige.github.io/CDCAtlas/articles
 
 How the steps fit together, with each function's options:
 
-[![Flow diagram of the CDCAtlas pipeline. get_atlas() downloads CDC AtlasPlus county rows. impute_suppressed() fills in rows marked "Data suppressed" from CDC's state totals (the state rate); with population = "acs" it also uses Census ACS populations, and with fit_to = "county_total" CDC's unstratified county totals. Its result is county counts, published or modeled. no_county_cases() subtracts the county counts from the state totals, giving the cases in no county row by state and stratum, withheld where that could be one county's count. extrapolate_from_county() shares the county counts across tracts or block groups in proportion to Census ACS populations, with a crosswalk from 2010 tracts to CDC's current counties for Connecticut and Alaska with ACS 2010 to 2019; with no_county = "spread" it also shares the cases in no county row. It returns modeled tract or block group estimates and a list of county rows it could not share, with the reason. Each function's box lists its options: the default first, then the alternatives.](man/figures/pipeline.svg)](man/figures/pipeline.svg)
+![Flow diagram of the CDCAtlas pipeline: get_atlas() downloads CDC county rows, impute_suppressed() fills in suppressed rows, and extrapolate_from_county() shares county counts across tracts or block groups, while no_county_cases() reports the cases in no county row. Arrows show which public data each function uses, dashed where only a named option uses them. Each function's box lists its options, the default first.](man/figures/pipeline.svg)
 
-Grey ellipses are public data the functions download. Blue boxes are the
-functions, listing each option's default and, in grey, its alternatives.
-Orange notes are results that contain modeled values. Dashed arrows are used
-only with the option named on them.
+Grey ellipses are public data the functions download, and the white ellipse
+is data shipped with the package. Blue boxes are the functions, listing each
+option that changes the numbers: its default first, then its alternatives in
+grey. Each function's help page has every argument. Orange notes are results
+that contain modeled values. Dashed arrows are used only with the option named
+on them.
 
 ## Installation
 
