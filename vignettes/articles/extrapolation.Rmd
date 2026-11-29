@@ -33,6 +33,18 @@ geographic unit: the Census tract or block group.
    (or, with `to = "block group"`, its block groups) using Census
    populations.
 
+The diagram shows how the steps fit together, what each one downloads, and
+its options, with the default first:
+
+[![Flow diagram of the CDCAtlas pipeline: get_atlas() downloads CDC county rows, impute_suppressed() fills in suppressed rows, and extrapolate_from_county() shares county counts across tracts or block groups, while no_county_cases() reports the cases in no county row. Arrows show which public data each function uses, dashed where only a named option uses them. Each function's box lists its options, the default first.](../reference/figures/pipeline.svg)](../reference/figures/pipeline.svg)
+
+Grey ellipses are public data the functions download, and the white ellipse
+is data shipped with the package. Blue boxes are the functions, listing each
+option that changes the numbers: its default first, then its alternatives in
+grey. Each function's help page has every argument. Orange notes are results
+that contain modeled values. Dashed arrows are used only with the option named
+on them. Select the diagram to open it full size.
+
 This article uses tracts throughout; block groups work the same way.
 
 The basic idea is:
