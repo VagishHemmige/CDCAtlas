@@ -3,8 +3,12 @@
 #
 # Comment `/document` on a pull request to regenerate man/, NAMESPACE and
 # DESCRIPTION's RoxygenNote with the current roxygen2, committed to the PR branch.
-# Only the repository owner or members can trigger it. It runs the PR's code,
-# so use it only on PRs you trust.
+# Comment `/render` to regenerate README.md from README.Rmd (its example makes
+# one small CDC AtlasPlus request) and, once data-raw/pipeline-diagram.R exists,
+# man/figures/pipeline.svg with Graphviz; both are committed to the PR branch.
+# Only the repository owner or members can trigger them. They run the PR's code,
+# so use them only on PRs you trust. Commits pushed with GITHUB_TOKEN don't start
+# other workflows, so checks and reviews don't run on these commits.
 # GitHub runs comment-triggered workflows from the default branch, so this
 # works only after it is merged to master.
 on:
@@ -48,6 +52,62 @@ jobs:
           git config --local user.email "$GITHUB_ACTOR@users.noreply.github.com"
           git add man/\* NAMESPACE DESCRIPTION
           git commit -m 'Document' || echo "Documentation already up to date"
+
+      - uses: r-lib/actions/pr-push@v2
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+  render:
+    if: ${{ github.event.issue.pull_request && (github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'OWNER') && startsWith(github.event.comment.body, '/render') }}
+    name: render
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: r-lib/actions/pr-fetch@v2
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::devtools, local::.
+          needs: pr-render
+
+      - name: Install Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz
+          dot -V
+
+      - name: Render the pipeline diagram
+        run: |
+          if [ -f data-raw/pipeline-diagram.R ]; then
+            Rscript data-raw/pipeline-diagram.R
+          else
+            echo "No data-raw/pipeline-diagram.R on this branch; skipped."
+          fi
+
+      - name: Render README.md
+        run: devtools::build_readme()
+        shell: Rscript {0}
+
+      - name: Commit
+        run: |
+          git config --local user.name "$GITHUB_ACTOR"
+          git config --local user.email "$GITHUB_ACTOR@users.noreply.github.com"
+          git add README.md
+          if [ -f man/figures/pipeline.svg ]; then git add man/figures/pipeline.svg; fi
+          git commit -m 'Render README and pipeline diagram' || echo "Rendered files already up to date"
 
       - uses: r-lib/actions/pr-push@v2
         with:
