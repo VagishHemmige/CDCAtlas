@@ -63,17 +63,8 @@ data](https://vagishhemmige.github.io/CDCAtlas/articles/about-atlasplus-data.htm
 
 How the steps fit together, with each function’s options:
 
-<figure>
-<img src="man/figures/pipeline.svg"
-alt="Flow diagram of the CDCAtlas pipeline: get_atlas() downloads CDC county rows, impute_suppressed() fills in suppressed rows, and extrapolate_from_county() shares county counts across tracts or block groups, while no_county_cases() reports the cases in no county row. Arrows show which public data each function uses, dashed where only a named option uses them. Each function’s box lists its options, the default first." />
-<figcaption aria-hidden="true">Flow diagram of the CDCAtlas pipeline:
-get_atlas() downloads CDC county rows, impute_suppressed() fills in
-suppressed rows, and extrapolate_from_county() shares county counts
-across tracts or block groups, while no_county_cases() reports the cases
-in no county row. Arrows show which public data each function uses,
-dashed where only a named option uses them. Each function’s box lists
-its options, the default first.</figcaption>
-</figure>
+<img src="man/figures/pipeline.svg" width="100%"
+alt="Flow diagram of the CDCAtlas pipeline: get_atlas() downloads CDC county rows, impute_suppressed() fills in suppressed rows, and extrapolate_from_county() shares county counts across tracts or block groups, while no_county_cases() reports the cases in no county row. Arrows show which public data each function uses, dashed where only a named option uses them. Each function's box lists its options, the default first." />
 
 Grey ellipses are public data the functions download, and the white
 ellipse is data shipped with the package. Blue boxes are the functions,
