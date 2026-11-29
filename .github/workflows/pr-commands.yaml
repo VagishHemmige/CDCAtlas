@@ -4,8 +4,9 @@
 # Comment `/document` on a pull request to regenerate man/, NAMESPACE and
 # DESCRIPTION's RoxygenNote with the current roxygen2, committed to the PR branch.
 # Comment `/render` to regenerate README.md from README.Rmd (its example makes
-# one small CDC AtlasPlus request) and, once data-raw/pipeline-diagram.R exists,
-# man/figures/pipeline.svg with Graphviz; both are committed to the PR branch.
+# one small CDC AtlasPlus request) and, when data-raw/pipeline-diagram.R is
+# present, man/figures/pipeline.svg with Graphviz; both are committed to the PR
+# branch. `/render` runs only on an open pull request from this repository.
 # Only the repository owner or members can trigger them. They run the PR's code,
 # so use them only on PRs you trust. Commits pushed with GITHUB_TOKEN don't start
 # other workflows, so checks and reviews don't run on these commits.
@@ -66,6 +67,19 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Before any of the pull request's code runs: refuse closed pull requests
+      # and pull requests from forks, whose authors can push to their branch.
+      - name: Check the pull request is open and from this repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          info="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.state + " " + .head.repo.full_name')"
+          if [ "$info" != "open $GITHUB_REPOSITORY" ]; then
+            echo "::error::/render runs only on an open pull request from $GITHUB_REPOSITORY (found: $info)."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
 
       - uses: r-lib/actions/pr-fetch@v2
@@ -107,7 +121,11 @@ jobs:
           git config --local user.email "$GITHUB_ACTOR@users.noreply.github.com"
           git add README.md
           if [ -f man/figures/pipeline.svg ]; then git add man/figures/pipeline.svg; fi
-          git commit -m 'Render README and pipeline diagram' || echo "Rendered files already up to date"
+          if git diff --cached --quiet; then
+            echo "Rendered files already up to date; nothing to commit."
+          else
+            git commit -m 'Render README and pipeline diagram'
+          fi
 
       - uses: r-lib/actions/pr-push@v2
         with:
