@@ -85,8 +85,26 @@
 <td>Owns the site, articles and documentation review (section 4): whether a new user can follow the articles to a correct result and understands what each result is; discoverability, practical misuse risks and missing capabilities</td>
 </tr></tbody></table><p>Review existing capabilities and relevant gaps; do not invent unsupported methods merely to fill a role’s assignment.</p>
 <p>The coordinator maintains coverage, verifies findings, reconciles duplicates and assembles the report. The coordinator is not blind. No reviewer is expected to inspect every file, but every in-scope file must have an assigned reader. Functions that produce estimates receive review from the epidemiologist, the ACS methods reviewer, the biostatistician and the package engineer.</p>
-<p>Use available package-development, critical-code-review, test-review, testthat, design and accessibility guidance where relevant. Apply pkgdown and R package requirements rather than analysis-project rules that do not fit this repository. Record unavailable capabilities.</p>
 <p>The scientific librarian owns the reference review and curation proposal: source locators, retrieval status, version, duplicates, contradictions and placement against <a href="reference/README.html">reference/README.md</a>. Specialists verify the substantive interpretations in their domains; the librarian does not settle methodological disagreements by authority. Issues and PRs link to reference sections; check that references contain no reverse issue links or CDCAtlas implementation status.</p>
+<div class="section level3">
+<h3 id="skills-for-each-role">Skills for each role<a class="anchor" aria-label="anchor" href="#skills-for-each-role"></a></h3>
+<p>For a commissioned whole-package review, each reviewer reads the skills assigned to its role before its first pass, in its own context: a coordinator having read a skill does not count for a reviewer in a fresh context, so give each reviewer the skill’s location or contents. Names vary by environment; use the available equivalent. For routine PR and issue reviews, follow the applicable review policy.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Role</th>
+<th>Skills to read before the first pass</th>
+</tr></thead><tbody><tr><td>Senior R package engineer</td>
+<td>
+<code>r-package-development</code>; <code>critical-code-reviewer</code>; <code>cli</code> or <code>r-cli</code> for conditions and messages; <code>lifecycle</code> or <code>r-lifecycle</code> for deprecations and renames; <code>cran-extrachecks</code> or <code>r-cran-extrachecks</code> for DESCRIPTION, examples and vignettes</td>
+</tr><tr><td>Independent testing and reproducibility engineer</td>
+<td>
+<code>testing-r-packages</code> or <code>r-testthat</code>; <code>review-testing</code>
+</td>
+</tr><tr><td>Researcher using the package</td>
+<td>the accessibility section of <code>critical-code-reviewer</code>; <code>alt-text</code> for figures in articles and help</td>
+</tr><tr><td>Epidemiologist, AtlasPlus data specialist, ACS methods reviewer, biostatistician, scientific librarian</td>
+<td>None required. Software skills cannot establish scientific validity, which rests on primary sources.</td>
+</tr></tbody></table><p>Use <code>r-tidyverse-style</code> only when the maintainer asks for a style review. Apply pkgdown and R package requirements rather than analysis-project rules that do not fit this repository. Permissions, data protections, isolation and project conventions (Air on touched files only) take precedence over skill defaults; reading a skill grants no authority.</p>
+<p>Record skill use in the report (section 8): for each skill, its name and version or revision when available, the role that read it, and the checks or findings it informed. Record a skill that was missing or did not apply, and the coverage it left; never claim guidance was applied when it was not read. Reading a skill is not running its checks: say which checks were run.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="reference-resources-and-reviewer-packets">Reference resources and reviewer packets<a class="anchor" aria-label="anchor" href="#reference-resources-and-reviewer-packets"></a></h2>
@@ -200,7 +218,7 @@
 </div>
 <div class="section level2">
 <h2 id="id_8-consolidated-report-and-completion-criteria">8. Consolidated report and completion criteria<a class="anchor" aria-label="anchor" href="#id_8-consolidated-report-and-completion-criteria"></a></h2>
-<p>Deliver: - Executive assessment and prioritized findings. - An issue-by-issue assessment and draft comment for every open issue. - Proposed new issues, deduplicated against open and closed issues. - A decision register with alternatives and consequences. - Definition and source tables, and the coverage ledger. - Validation log, limitations, reviewer disagreements and corrections. - Reusable audit tests and synthetic fixtures, exact execution instructions, and a manifest distinguishing passing, failing, decision-dependent and blocked checks. - Concrete permanent-test and CI patches for material gaps. - Site, article and help findings, with proposed rewrites. - A staged roadmap appropriate to the package’s development stage.</p>
+<p>Deliver: - Executive assessment and prioritized findings. - An issue-by-issue assessment and draft comment for every open issue. - Proposed new issues, deduplicated against open and closed issues. - A decision register with alternatives and consequences. - Definition and source tables, the coverage ledger and the skill record. - Validation log, limitations, reviewer disagreements and corrections. - Reusable audit tests and synthetic fixtures, exact execution instructions, and a manifest distinguishing passing, failing, decision-dependent and blocked checks. - Concrete permanent-test and CI patches for material gaps. - Site, article and help findings, with proposed rewrites. - A staged roadmap appropriate to the package’s development stage.</p>
 <p>Give each finding a stable ID, severity (Must fix / Should fix / Consider), classification (verified defect / concern / validation gap / decision / documentation / enhancement), location at a fixed revision, evidence, consequence, confidence, proposed remedy and acceptance check. Keep classification separate from severity. Do not report suggestions as bugs.</p>
 <p>An audit is complete only when every in-scope file, function and open issue has a disposition; serious findings have a reproducer or a specific verification blocker; scientific claims have sources or explicit uncertainty; draft comments and new-issue proposals are ready for maintainer review; and reusable audit tests and justified test and CI proposals are preserved and linked. “Not assessed” remains a coverage gap. Report analytical coverage, remaining validation and repository integration separately. If gaps remain, label the report partial and state what remains; posting findings does not establish that checks or documentation were integrated.</p>
 <div class="section level3">

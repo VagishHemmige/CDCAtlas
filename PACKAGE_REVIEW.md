@@ -107,11 +107,6 @@ have an assigned reader. Functions that produce estimates receive review
 from the epidemiologist, the ACS methods reviewer, the biostatistician
 and the package engineer.
 
-Use available package-development, critical-code-review, test-review,
-testthat, design and accessibility guidance where relevant. Apply
-pkgdown and R package requirements rather than analysis-project rules
-that do not fit this repository. Record unavailable capabilities.
-
 The scientific librarian owns the reference review and curation
 proposal: source locators, retrieval status, version, duplicates,
 contradictions and placement against
@@ -120,6 +115,36 @@ Specialists verify the substantive interpretations in their domains; the
 librarian does not settle methodological disagreements by authority.
 Issues and PRs link to reference sections; check that references contain
 no reverse issue links or CDCAtlas implementation status.
+
+### Skills for each role
+
+For a commissioned whole-package review, each reviewer reads the skills
+assigned to its role before its first pass, in its own context: a
+coordinator having read a skill does not count for a reviewer in a fresh
+context, so give each reviewer the skill’s location or contents. Names
+vary by environment; use the available equivalent. For routine PR and
+issue reviews, follow the applicable review policy.
+
+| Role | Skills to read before the first pass |
+|----|----|
+| Senior R package engineer | `r-package-development`; `critical-code-reviewer`; `cli` or `r-cli` for conditions and messages; `lifecycle` or `r-lifecycle` for deprecations and renames; `cran-extrachecks` or `r-cran-extrachecks` for DESCRIPTION, examples and vignettes |
+| Independent testing and reproducibility engineer | `testing-r-packages` or `r-testthat`; `review-testing` |
+| Researcher using the package | the accessibility section of `critical-code-reviewer`; `alt-text` for figures in articles and help |
+| Epidemiologist, AtlasPlus data specialist, ACS methods reviewer, biostatistician, scientific librarian | None required. Software skills cannot establish scientific validity, which rests on primary sources. |
+
+Use `r-tidyverse-style` only when the maintainer asks for a style
+review. Apply pkgdown and R package requirements rather than
+analysis-project rules that do not fit this repository. Permissions,
+data protections, isolation and project conventions (Air on touched
+files only) take precedence over skill defaults; reading a skill grants
+no authority.
+
+Record skill use in the report (section 8): for each skill, its name and
+version or revision when available, the role that read it, and the
+checks or findings it informed. Record a skill that was missing or did
+not apply, and the coverage it left; never claim guidance was applied
+when it was not read. Reading a skill is not running its checks: say
+which checks were run.
 
 ## Reference resources and reviewer packets
 
@@ -439,10 +464,10 @@ Deliver: - Executive assessment and prioritized findings. - An
 issue-by-issue assessment and draft comment for every open issue. -
 Proposed new issues, deduplicated against open and closed issues. - A
 decision register with alternatives and consequences. - Definition and
-source tables, and the coverage ledger. - Validation log, limitations,
-reviewer disagreements and corrections. - Reusable audit tests and
-synthetic fixtures, exact execution instructions, and a manifest
-distinguishing passing, failing, decision-dependent and blocked
+source tables, the coverage ledger and the skill record. - Validation
+log, limitations, reviewer disagreements and corrections. - Reusable
+audit tests and synthetic fixtures, exact execution instructions, and a
+manifest distinguishing passing, failing, decision-dependent and blocked
 checks. - Concrete permanent-test and CI patches for material gaps. -
 Site, article and help findings, with proposed rewrites. - A staged
 roadmap appropriate to the package’s development stage.
