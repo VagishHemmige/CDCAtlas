@@ -1,178 +1,200 @@
-# Shared CDCAtlas review standards
+# Reviewing CDCAtlas
 
-These standards apply to ChatGPT and Claude, within the user's permissions.
-Read [AGENTS.md](AGENTS.md). A review is an assessment of a defined change,
-not automatic permission to edit, publish, approve or merge.
-[PACKAGE_REVIEW.md](PACKAGE_REVIEW.md) applies only to a whole-package review
-the maintainer commissions, not to PR reviews.
+Standards for human and AI-assisted reviews (currently ChatGPT, Claude and
+Gemini through Antigravity). Read AGENTS.md too. Every review follows this
+file, plus the one for its task: [PR_REVIEW.md](PR_REVIEW.md) for a pull
+request, [ISSUE_REVIEW.md](ISSUE_REVIEW.md) for an issue, and
+[PACKAGE_REVIEW.md](PACKAGE_REVIEW.md) for a commissioned whole-package
+review. These files grant no posting, implementation, approval or merge
+permission; each assistant's triggers, posting and markers belong in its own
+configuration. For references, follow [reference/README.md](reference/README.md);
+a catalog entry is not verification.
 
-## Policy revision and coverage
+<!-- Shared review core: keep this section identical in usRds, sRtr, CDCAtlas
+and CDCLocator. Repository-specific checks go in the section after it. -->
 
-For PRs, fetch AGENTS.md and REVIEWING.md from the actual target branch at
-its recorded current base SHA. Record both policy paths and that SHA.
-Proposed policy changes do not govern their own review. If retrieval fails,
-disclose the gap; do not claim the policy was read.
-For local reviews, use committed policy at HEAD and assess uncommitted policy
-edits separately. Implementation uses applicable working-branch and
-subdirectory guidance.
+## Shared review core
 
-Identify the copy, branch, exact commit, target, comparison scope and policy
-revision. GitHub reviews exclude unpushed changes.
-Use the merge base for the initial PR diff. Read changed human-written code
-and relevant surrounding paths; trace effects through callers, joins,
-returned objects, tests, documentation and affected workflows. Reserve
-whole-package coverage claims for whole-package reviews.
+### Scope and policy
 
-On follow-up reviews, inspect changes since the last reviewed revision,
-retaining relevant full-PR context. Account for changed bases and rewritten
-history. Revisit unresolved findings only with new material evidence; do not
-repeat resolved findings. For generated-only changes, check agreement with
-source, exports and imports and keep the report proportionate.
+Open with one line: what was reviewed and against what, for example
+`branch @ head <sha> vs master @ <sha> (merge base <sha>); policy at <sha>`, or
+`local copy @ HEAD`, or `issue #N against master @ <sha>`. Read AGENTS.md,
+this file and the task's file at the target branch's current revision (for a
+local review, the committed policy at HEAD, with uncommitted policy edits
+assessed separately); policy changes are reviewed under the existing policy,
+never their own. If the policy, the source tree or a SHA was not available,
+say so instead of implying it was checked. GitHub reviews exclude unpushed
+work. Establish intent from the PR or issue, its milestone, linked issues and
+design records, and say what was omitted or truncated in what you read. A follow-up
+review of a PR or an issue covers what changed since the last review,
+reconciles earlier findings (noting partial fixes) and does not repeat
+resolved ones or treat every open issue as a new regression.
 
-## Development-aware judgment
+### Independent first
 
-Identify the stated milestone and intended behavior before judging it.
-Distinguish:
-- Verified defects introduced or exposed by the change.
-- Validation or evidence gaps, without calling uncertainty a proven defect.
-- Methodological decisions requiring an explicit rationale or user decision.
-- Intentional unfinished work within a documented development milestone.
-- Unrelated existing limitations and future release-readiness work.
+Form your own findings from the change, the surrounding code and the sources
+before weighing other reviewers' comments, then assess those comments in a
+separate section (agree, partly agree or disagree, with evidence). Say whether
+earlier reviews were visible; claim independent discovery only for findings
+reached before seeing them. Add new evidence (a counterexample, source,
+executed result or correction); when you reach the same conclusion, one
+sentence naming the decisive evidence is enough.
 
-Prioritize silent corruption, incorrect calculations, broken installation or
-exports, misleading claims, and privacy violations. Intentional documented
-interface changes can be acceptable during development; accidental breakage
-remains a defect. An incomplete milestone is not automatically release-ready.
-Do not demand unrelated cleanup. When alternatives are reasonable, present
-their tradeoffs and a recommendation; consider an argument with a recommended
-default when it serves plausible user needs. Follow AGENTS.md's decision
-process rather than rejecting options categorically or requiring them for
-every close choice.
-Evaluate tests and CI independently: passing assertions can encode an incorrect
-scientific assumption. Explain whether external findings are agreed with,
-partly agreed with or disagreed with, and why.
+### Sources
 
-## Scientific and service checks
+Verify scientific and domain claims against the release-appropriate
+authoritative source, and say which sources and editions support each
+consequential conclusion and what stayed unread or unavailable. A missing source is an evidence gap, not proof that a
+definition is wrong. Do not silently settle an unresolved methodological
+choice.
 
-Verify affected behavior against current authoritative CDC documentation and
-available metadata. Start with [CDC's AtlasPlus overview and documentation
+### Kinds of finding and evidence
+
+Classify each finding as a **defect**, a **validation gap**, or a
+**methodological decision** (a scientific or design choice that is the
+maintainer's, not a defect). Say how a defect was established: **by execution**
+(command and result), or **by inspection** (the lines or source traced).
+Never present someone else's reported check as your own execution.
+
+### Severity
+
+- **Must fix**: incorrect calculations or analytical results (however rare
+  the case, for example a wrong count on a boundary date), silent data
+  corruption, broken installation or exports, unsafe data access.
+- **Should fix**: messages, help or articles that mislead users; edge cases
+  whose output is confusing while the result itself is correct; performance
+  problems with a measured or clearly large effect.
+- **Consider**: unmeasured performance ideas, minor clarity improvements,
+  optional tests.
+
+Missing documentation or validation is rated by its impact, not by file type.
+Separate defects the change introduces or worsens from existing limitations.
+Development stage does not excuse a Must fix. Documented unfinished work may
+be acceptable for its milestone but must not be presented as complete; note
+missing generated help once as unfinished work, while a broken export keeps
+its severity.
+
+### Reporting
+
+Findings come first, after the scope line, grouped as Must fix, Should fix and
+Consider (omit empty groups). For each give the file and line (or the issue
+text), the kind of finding and how it was established, the problem, its
+practical impact, and a suggested fix. Use per-question dispositions for
+design issues. Use focused snippets when helpful. Avoid stylistic nitpicks
+and unnecessary arguments, abstractions or process.
+
+Then, briefly and kept separate: the assessment of other reviews; checks you
+executed (commands and results); observed CI; author-reported checks; what
+remains for the maintainer on real files or live services (exact commands,
+including article or vignette rebuilds, aggregate output only); and material
+limits. Synthetic checks establish code behavior, not validity on real data.
+Never reproduce private conversations or restricted data.
+
+End with a one-line verdict scoped to what was reviewed. No findings does not
+mean formal approval, comprehensive correctness or real-data validation.
+
+<!-- End of the shared review core. -->
+
+## CDCAtlas-specific checks
+
+CDCAtlas calls reverse-engineered CDC AtlasPlus endpoints and builds modeled
+estimates from the results. AGENTS.md sets the data boundaries these checks
+apply; this section says what a review checks against them.
+
+### Sources
+
+Start with [CDC's AtlasPlus overview and documentation
 links](https://www.cdc.gov/nchhstp/about/atlasplus.html), the application's
 current Technical Notes, Glossary and FAQs, and metadata for the actual
 request. Historical extracts require their matching historical documentation,
-not silently substituted current definitions.
-For ACS use the requested year's table metadata/universe and
-[Census geography-vintage documentation](https://www.census.gov/programs-surveys/acs/geography-acs/geography-boundaries-by-year.html).
+not silently substituted current definitions. For ACS use the requested year's
+table metadata/universe and [Census geography-vintage
+documentation](https://www.census.gov/programs-surveys/acs/geography-acs/geography-boundaries-by-year.html).
 These are starting points, not evidence that every package mapping is correct.
 Sources already checked, with access dates, are catalogued in
 [reference/README.md](reference/README.md); recheck the source itself when a
-conclusion depends on it.
-Use an available authorized browser/web-fetch or other retrieval tool; shell
-network access is not required. Disclose unavailable sources and the resulting
-evidence gap rather than inventing verification.
+conclusion depends on it. Use an available authorized browser/web-fetch or
+other retrieval tool; shell network access is not required. The issue and
+article map in AGENTS.md supplies project rationale, not independent
+verification of CDC definitions. Preserve authoritative sources,
+versions/dates when available, and durable rationale near the code or in
+existing scientific documentation; link from PRs.
 
-Check, where affected:
+### Requests and responses
+
 - Indicator definition, unit, population, denominator, age universe,
   geography and reporting period. Distinguish diagnoses, prevalence, deaths,
-  counts, rates and percentages; names such as `cases` or `rate100000`
-  do not prove the underlying unit.
-- Suppressed, unavailable, missing and true zero values. Never silently turn
-  suppression or missingness into zero. Check primary/complementary
-  suppression and indicator-specific rules without reconstructing hidden
-  values. Existing explicit zero sensitivity options are assumptions, not
-  observed zeros.
-- Character geographic identifiers and leading zeros, geographic level,
-  boundary changes, ACS vintage and crosswalk completeness.
-- Overlapping strata, total rows versus subgroups, whether quantities are
-  additive, uniqueness of keys, join cardinality and duplicated observations.
+  counts, rates and percentages; names such as `cases` or `rate100000` do not
+  prove the underlying unit.
 - Request filters and payload codes; splitting, batching or pagination where
   applicable; completeness across responses; schema changes, timeouts,
   malformed/empty/partial responses and error handling. Do not assume this
   endpoint has pagination merely because other APIs do.
 - Returned indicator, geography, year and subgroup against the request,
-  including unexpected or silently omitted cells.
+  including unexpected or silently omitted cells, unknown codes and mixed
+  indicators.
 - Source revisions, retrieval dates, cached-response age, and limitations of
   reverse-engineered endpoints. HTTP success alone proves none of the above.
 
-For modeled county-to-tract/block-group or other allocation, distinguish
-estimates from observed CDC values. Document assumptions and their rationale,
-verify denominator compatibility and trace unknown categories, filtered
-counties, no-county remainders, empty strata and unallocated rows. Check totals
-within the appropriate indicator/year/geography/stratum, while separately
-checking distribution and coverage. Matching a national total or preserving
-county sums does not validate subgroup or geographic estimates.
-Do not invent definitions or silently choose unresolved methodological defaults.
-Preserve authoritative sources, versions/dates when available, and durable
-rationale near the code or in existing scientific documentation; link from
-PRs. The issue/article map in AGENTS.md supplies project rationale, not
-independent verification of CDC definitions.
+### Suppression and estimation
 
-## Validation
+- Suppressed, unavailable, missing and true zero values. Never silently turn
+  suppression or missingness into zero. Check primary/complementary
+  suppression and indicator-specific rules without reconstructing hidden
+  values. Existing explicit zero sensitivity options are assumptions, not
+  observed zeros.
+- Overlapping strata, total rows versus subgroups, whether quantities are
+  additive, uniqueness of keys, join cardinality and duplicated observations.
+- Modeled estimates under stated assumptions and uncertainty are distinct from
+  recovering suppressed observed counts. Check a change against AGENTS.md's
+  single-cell rule at every geographic level: a review reports no residual,
+  bound, aggregate or example that could determine one suppressed cell, even
+  where the shared core allows aggregate output.
 
-Choose validation scope for each PR from the changed behavior and its downstream
-reach, not merely the number of changed lines. State the selected scope and
-rationale. Run focused checks first; expand when shared interfaces, scientific
-calculations, dependencies, or observed failures warrant it. Distinguish failures
-introduced by the PR from existing failures. When attributing a failure to the
-PR, compare with the target-branch baseline under equivalent conditions where
-feasible; otherwise state that attribution remains uncertain. If adequate
-validation is unavailable, report the specific gap. Do not expand into an
-unrelated whole-package audit.
+### Geography and allocation
 
-Relevant CI results from the exact reviewed revision may supply validation
-evidence; independently assess whether those tests check the intended behavior.
-Use focused local execution for gaps, suspected defects and independent synthetic
-examples, keeping observed CI distinct from personally executed checks.
+- Character geographic identifiers and leading zeros, geographic level,
+  boundary changes, ACS vintage and crosswalk completeness.
+- For modeled county-to-tract/block-group or other allocation, distinguish
+  estimates from observed CDC values. Document assumptions and their
+  rationale, verify denominator compatibility and trace unknown categories,
+  filtered counties, no-county remainders, empty strata, unallocated rows and
+  partial geographic coverage. Check totals within the appropriate
+  indicator/year/geography/stratum, while separately checking distribution and
+  coverage. Matching a national total or preserving county sums does not
+  validate subgroup or geographic estimates.
 
-Inspect test fixtures, helpers, startup and load-time effects before execution.
-Use only the isolated, permitted environment described in AGENTS.md.
-Inspect expectations independently of implementation; favor hand-checkable
-synthetic cases and regression failures before fixes. Mock at service
-boundaries, retaining meaningful parsing, arithmetic and join checks.
-Consider missing rows, NA versus zero, unknown codes, duplicate keys,
-incompatible denominators, mixed indicators and partial geographic coverage.
-Use numerical tolerances appropriate to the calculation, not arbitrary
-rounding to force agreement.
+### Evidence, tests and live checks
 
-For a fix arising from a review, check that the useful reproducer becomes
-ordinary coverage in the existing owning test file, or that the PR explains
-why existing coverage suffices or the expectation was rejected. Verify failure
-before the fix and success afterwards when feasible. Retire duplicate standalone
-checks once covered. An unresolved methodological preference is not a permanent
-test contract. This requirement is scoped to the change, not a new package audit.
-
-Keep these evidence categories separate:
-1. Source inspection and mathematical reasoning.
-2. Personally executed synthetic checks.
-3. Recorded public-response checks (with provenance/retrieval date).
-4. Live public-API checks (request, retrieval date, cache status, scope).
-5. Observed CI results (revision and job).
-6. Author-reported checks, not independently reproduced.
-
-Never present synthetic checks as proof of live compatibility. Live checks
-must respect the suppression and data boundaries in AGENTS.md. Do not
-execute live checks blindly: inspect the existing imputation pipeline against
-those boundaries before selecting checks. The full live suite is appropriate
-only when every selected path is permitted; otherwise report the subset and
-coverage gap. Distinguish modeled estimates with assumptions and uncertainty
-from recovering suppressed observed counts.
-Report OS, R/package versions if execution occurred, failures, skipped checks
-and material coverage limits. Give exact remaining maintainer commands,
-including article rebuilds when affected, only after stating prerequisites,
-network/cache effects and what the commands establish.
-Check dependency minimums and material Windows portability risks. Generated
-documentation can be a staged follow-up if explicitly documented, but broken
-exports/imports or installation are substantive defects.
-
-## Reporting
-
-Lead with the change's purpose and scoped conclusion. Group actionable
-findings as Must fix, Should fix or Consider, omitting empty groups.
-For each, give source path/line, evidence, failure mode or uncertainty,
-practical consequence and suggested resolution. Keep methodological questions
-distinct from verified defects. Avoid stylistic nitpicks and unrelated backlog
-items. Explain any pre-existing issue that the change materially worsens.
-
-State actual checks, policy revision and material limitations. A clean scoped
-review means no actionable findings in the inspected scope, not comprehensive
-correctness, formal approval or release readiness. Silence or a skipped/failed
-automated review is not approval. Self-review is not independent review.
+- Keep these evidence categories separate: source inspection and mathematical
+  reasoning; personally executed synthetic checks; recorded public-response
+  checks (with provenance and retrieval date); live public-API checks
+  (request, retrieval date, cache status, scope); observed CI results
+  (revision and job); author-reported checks, not independently reproduced.
+- When attributing a failure to the change, compare with the target-branch
+  baseline under equivalent conditions where feasible; otherwise state that
+  attribution remains uncertain. Report OS and R/package versions when
+  execution occurred.
+- Use numerical tolerances appropriate to the calculation, not arbitrary
+  rounding to force agreement.
+- For a fix arising from a review, check that the useful reproducer becomes
+  ordinary coverage in the existing owning test file, or that the PR explains
+  why existing coverage suffices or the expectation was rejected. Verify
+  failure before the fix and success afterwards when feasible. An unresolved
+  methodological preference is not a permanent test contract.
+- When alternatives are reasonable, follow AGENTS.md's decision process
+  (tradeoffs, a recommendation, possibly an argument with a recommended
+  default) rather than rejecting options categorically or requiring an
+  argument for every close choice.
+- A change can reach the website articles, which call CDC and the Census when
+  built, and the workflows; trace it there too. Check material Windows
+  portability risks.
+- Live checks: inspect the existing imputation pipeline against AGENTS.md's
+  boundaries before selecting any. A reviewer may make a few small public
+  requests, one at a time, for a specific check. A reviewer never starts
+  `live-tests.yaml`, the full live suite or a site build, and never cancels a
+  run: give the maintainer the exact commands instead, with their
+  prerequisites, network and cache effects, and what they would establish. The
+  full suite is appropriate only when every selected path is permitted;
+  otherwise name the subset and the coverage gap.
