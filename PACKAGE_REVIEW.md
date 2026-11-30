@@ -101,11 +101,12 @@ implementation status.
 
 ### Skills for each role
 
-Unlike routine PR reviews, a commissioned review uses specialized skills. Each
-role reads the skills assigned to it before its first pass, in its own context:
-a coordinator having read a skill does not count for a reviewer in a fresh
-context, so give each reviewer the skill's location or contents. Names vary by
-environment; use the available equivalent.
+For a commissioned whole-package review, each reviewer reads the skills
+assigned to its role before its first pass, in its own context: a coordinator
+having read a skill does not count for a reviewer in a fresh context, so give
+each reviewer the skill's location or contents. Names vary by environment; use
+the available equivalent. For routine PR and issue reviews, follow the
+applicable review policy.
 
 | Role | Skills to read before the first pass |
 | --- | --- |
