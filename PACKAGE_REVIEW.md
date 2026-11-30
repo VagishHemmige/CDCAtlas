@@ -2,7 +2,8 @@
 
 This document is the protocol for an explicitly commissioned deep review of
 CDCAtlas: current code, every open issue, and gaps for future development.
-[REVIEWING.md](REVIEWING.md) remains the protocol for individual PR reviews.
+[REVIEWING.md](REVIEWING.md) with [PR_REVIEW.md](PR_REVIEW.md) remains the
+protocol for individual PR reviews.
 This plan applies only when the maintainer explicitly commissions a review using
 `PACKAGE_REVIEW.md`. Its presence does not trigger an audit or govern routine PR
 reviews. Saving this protocol does not mean an audit has been performed.

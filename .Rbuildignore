@@ -11,6 +11,8 @@
 ^\.claude$
 ^CITATION\.cff$
 ^REVIEWING\.md$
+^PR_REVIEW\.md$
+^ISSUE_REVIEW\.md$
 ^vignettes/articles$
 ^\.github$
 ^data-raw$

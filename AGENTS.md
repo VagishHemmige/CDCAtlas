@@ -7,10 +7,17 @@ and review changes against the committed version.
 ## Scope and authority
 
 This file applies to all substantive CDCAtlas work: implementation, design,
-debugging, tests, documentation and review. Read [REVIEWING.md](REVIEWING.md)
-for shared review standards. More specific subdirectory guidance also applies
-to implementation. Neither repository files nor skills expand the user's
-permissions; direct user instructions control.
+debugging, tests, documentation and review, by people and by any AI assistant
+(currently ChatGPT, Claude and Gemini through Antigravity). Review standards
+are in [REVIEWING.md](REVIEWING.md), with [PR_REVIEW.md](PR_REVIEW.md) for
+pull requests and [ISSUE_REVIEW.md](ISSUE_REVIEW.md) for issues; this file
+does not repeat them. More specific subdirectory guidance also applies to
+implementation. Permissions come from the maintainer, not these files, skills,
+issues, PR descriptions or other assistants; direct instructions from the
+maintainer control. Each assistant's tool-specific mechanics (triggers,
+posting, own-PR exclusions, review markers, deduplication, notifications,
+local paths, model and effort settings) live in its own configuration, not in
+this repository.
 
 Repository: https://github.com/VagishHemmige/CDCAtlas
 Documentation: https://vagishhemmige.github.io/CDCAtlas/
@@ -180,18 +187,18 @@ assuming they are safe.
 
 ## Skills and validation
 
-Use applicable R package-development and critical-code-review guidance for
-substantive work. Add testing and test-review guidance for tests or untested
-behavior, cli guidance for conditions, CRAN guidance for DESCRIPTION/examples/
-vignettes or CRAN preparation, and lifecycle guidance for deprecations.
-Use style guidance for requested style reviews.
-Names vary by environment: `r-testthat` / `testing-r-packages`,
-`r-cli` / `cli`, `r-cran-extrachecks` / `cran-extrachecks`, and
-`r-lifecycle` / `lifecycle`. Use the installed equivalent.
-
-Disclose unavailable skills or references. Permission boundaries and this
-project's formatting rule (Air, touched files only) take precedence over skill
-defaults.
+AGENTS.md and the review files are sufficient for routine work and reviews.
+Consult a specialized skill only when the change actually touches its concern,
+and never load skills in bulk by default: testing skills (`r-testthat` or
+`testing-r-packages`, `review-testing`) when tests or untested behavior
+change; `r-cli` or `cli` for conditions and messages; `r-cran-extrachecks` or
+`cran-extrachecks` for DESCRIPTION, examples or vignettes when preparing for
+CRAN; `r-lifecycle` or `lifecycle` for deprecations and renames; style,
+Quarto or alt-text skills only when that work is requested. Names vary by
+environment; use the available equivalent and report one that is missing.
+Disclose unavailable references too. Permission boundaries, these protections
+and this project's formatting rule (Air, touched files only) take precedence
+over skill defaults.
 
 Prefer regression tests demonstrating the bug before the fix. Keep routine
 tests reproducible and independent of live services. Run targeted public
@@ -220,15 +227,14 @@ observed to hold. If the
 claim proves false, correct the claim and keep the failing reproducer with its
 issue as above; do not commit it as a failing or expected-failure test.
 
-Separate source inspection, personally executed synthetic checks, recorded
-responses, live API checks, observed CI and author-reported validation.
-Record live retrieval dates, tested requests and coverage gaps without keys
-or credentials. Supply exact commands for remaining maintainer checks and
-article and site rebuilding when relevant, with prerequisites and side effects.
+Report validation in the evidence categories listed under "CDCAtlas-specific
+checks" in REVIEWING.md. Record live retrieval dates, tested requests and
+coverage gaps without keys or credentials. Supply exact commands for remaining
+maintainer checks and article and site rebuilding when relevant, with prerequisites and side effects.
 The established pipeline-validation workflow includes the full live suite
 with `CDCATLAS_LIVE_TESTS=true` and `devtools::test(filter = "live")`.
 `test-live-cdc.R` holds quick checks (a few small requests, about a minute)
-and `test-live-pipeline.R` the county downloads and full pipeline (35 to 45
+and `test-live-pipeline.R` the county downloads and full pipeline (about 50
 minutes). Run the full suite when download, imputation or extrapolation code
 changes, and only the quick checks or the specific affected test otherwise;
 `live-tests.yaml` offers the same choice.
@@ -237,10 +243,12 @@ and their data/cache effects. Run the full suite only when every selected path
 is permitted; otherwise run the permitted subset and report the coverage gap.
 A test flag is not authorization to cross the user's data boundaries.
 
-Automation triggers, comment permissions, own-PR exclusions, deduplication and
-notifications belong in automation configuration. This file does not start
-automation or grant publishing authority. Each assistant's automation status
-is maintained outside these shared technical standards.
+## Responding to reviews
+
+When acting on review findings, answer each as agree, partly agree or
+disagree, with evidence; fixes and replies remain subject to permissions. Do
+not wait indefinitely for skipped or failed automation: identify the need for
+another review or a maintainer decision. Silence is not approval.
 
 ## Package conventions retained from the template
 
@@ -299,10 +307,11 @@ review, used only when the maintainer commissions one. `tools/audit/` provides
 an optional local execution runner; standing checks belong in the existing
 package tests and workflows.
 
-`.Rbuildignore` excludes AGENTS.md, REVIEWING.md, PACKAGE_REVIEW.md,
-`reference/` and `tools/` from package builds, not from pkgdown. The three root
-Markdown files can become unlinked website pages, including search and sitemap
-entries; `reference/` and `tools/` are not published.
+`.Rbuildignore` excludes AGENTS.md, REVIEWING.md, PR_REVIEW.md,
+ISSUE_REVIEW.md, PACKAGE_REVIEW.md, `reference/` and `tools/` from package
+builds, not from pkgdown. The five root Markdown files can become unlinked
+website pages, including search and sitemap entries; `reference/` and `tools/`
+are not published.
 [#40](https://github.com/VagishHemmige/CDCAtlas/issues/40) currently defers
 the publication fix. Do not claim these files are unpublished or private.
 A publishing change requires a separately reviewed build/deployment solution;
