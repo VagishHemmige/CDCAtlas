@@ -4,6 +4,8 @@ This document is the protocol for an explicitly commissioned deep review
 of CDCAtlas: current code, every open issue, and gaps for future
 development.
 [REVIEWING.md](https://vagishhemmige.github.io/CDCAtlas/REVIEWING.md)
+with
+[PR_REVIEW.md](https://vagishhemmige.github.io/CDCAtlas/PR_REVIEW.md)
 remains the protocol for individual PR reviews. This plan applies only
 when the maintainer explicitly commissions a review using
 `PACKAGE_REVIEW.md`. Its presence does not trigger an audit or govern
