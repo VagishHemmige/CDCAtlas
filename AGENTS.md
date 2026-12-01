@@ -177,15 +177,44 @@ require explicit approval and known provenance.
 
 Run package code and offline tests in a fresh R process with
 `CDCATLAS_LIVE_TESTS` and `CENSUS_API_KEY` unset, unless the step is a live
-check the maintainer asked for. Unsetting them in the shell is not enough: a
-user or site `.Renviron` or `.Rprofile` can set them again. So skip the
-startup files with `Rscript --vanilla -e "code"`, or for multiline code on
-Windows (where `Rscript -e` can crash) a temporary `.R` file run with
-`Rscript --vanilla path/to/file.R`. Before loading the package, check them
-without printing their values:
-`nzchar(Sys.getenv(c("CDCATLAS_LIVE_TESTS", "CENSUS_API_KEY")))` should
-return `FALSE FALSE`. A clean process does not isolate the download cache;
-isolate it as above.
+check the maintainer asked for. The key usually lives in the user's
+`.Renviron`, so unsetting it in the shell is not enough: a user or site
+`.Renviron` or `.Rprofile` can set it again, in R itself and in the child R
+processes that tools such as `devtools::check()` start through callr.
+`--vanilla` skips those files only for its own process. On Windows it leaves
+`R_ENVIRON_USER` unset, and callr then copies the user's `.Renviron` into
+every child (observed on the maintainer's machine on 2026-12-01). So before
+starting R, point the four startup-file variables at an empty file, then run
+R with `--vanilla`. In PowerShell:
+
+```powershell
+$empty = (New-TemporaryFile).FullName
+$env:R_ENVIRON = $empty; $env:R_ENVIRON_USER = $empty
+$env:R_PROFILE = $empty; $env:R_PROFILE_USER = $empty
+Rscript --vanilla path/to/file.R
+```
+
+In a POSIX shell:
+
+```sh
+empty=$(mktemp)
+export R_ENVIRON="$empty" R_ENVIRON_USER="$empty"
+export R_PROFILE="$empty" R_PROFILE_USER="$empty"
+Rscript --vanilla path/to/file.R
+```
+
+Use a `.R` file for multiline code, since `Rscript -e` can crash on Windows.
+An R REPL tool must also start a fresh process with these settings. Before
+loading the package, check that neither R nor a child process sees the
+variables. Check presence only; never print the values:
+
+```r
+x <- c("CDCATLAS_LIVE_TESTS", "CENSUS_API_KEY")
+nzchar(Sys.getenv(x))                                 # all FALSE
+callr::r(function(x) nzchar(Sys.getenv(x)), list(x)) # all FALSE
+```
+
+A clean process does not isolate the download cache; isolate it as above.
 
 New package code writes only to `tempdir()` unless the caller explicitly
 supplies a destination. Existing `R/internal-request.R` uses
