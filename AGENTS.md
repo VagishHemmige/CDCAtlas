@@ -184,10 +184,12 @@ processes that tools such as `devtools::check()` start through callr.
 `--vanilla` skips those files only for its own process. On Windows it leaves
 `R_ENVIRON_USER` unset, and callr then copies the user's `.Renviron` into
 every child (observed on the maintainer's machine on 2026-12-01). So before
-starting R, point the four startup-file variables at an empty file, then run
-R with `--vanilla`. In PowerShell:
+starting R, clear the two variables in the launching shell, point the four
+startup-file variables at an empty file, then run R with `--vanilla`. In
+PowerShell:
 
 ```powershell
+Remove-Item Env:CDCATLAS_LIVE_TESTS, Env:CENSUS_API_KEY -ErrorAction SilentlyContinue
 $empty = (New-TemporaryFile).FullName
 $env:R_ENVIRON = $empty; $env:R_ENVIRON_USER = $empty
 $env:R_PROFILE = $empty; $env:R_PROFILE_USER = $empty
@@ -197,6 +199,7 @@ Rscript --vanilla path/to/file.R
 In a POSIX shell:
 
 ```sh
+unset CDCATLAS_LIVE_TESTS CENSUS_API_KEY
 empty=$(mktemp)
 export R_ENVIRON="$empty" R_ENVIRON_USER="$empty"
 export R_PROFILE="$empty" R_PROFILE_USER="$empty"
@@ -205,13 +208,13 @@ Rscript --vanilla path/to/file.R
 
 Use a `.R` file for multiline code, since `Rscript -e` can crash on Windows.
 An R REPL tool must also start a fresh process with these settings. Before
-loading the package, check that neither R nor a child process sees the
+loading the package, stop unless neither R nor a child process sees the
 variables. Check presence only; never print the values:
 
 ```r
 x <- c("CDCATLAS_LIVE_TESTS", "CENSUS_API_KEY")
-nzchar(Sys.getenv(x))                                 # all FALSE
-callr::r(function(x) nzchar(Sys.getenv(x)), list(x)) # all FALSE
+stopifnot(!any(nzchar(Sys.getenv(x))))
+stopifnot(!any(callr::r(function(x) nzchar(Sys.getenv(x)), list(x))))
 ```
 
 A clean process does not isolate the download cache; isolate it as above.
