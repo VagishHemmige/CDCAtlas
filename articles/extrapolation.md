@@ -548,13 +548,13 @@ hiv_tract_race <- get_atlas(
   extrapolate_from_county()
 #> Warning: 314 suppressed rows could not be estimated and are set to `NA`.
 #> ℹ No state rate or no county population for "Valdez-Cordova Census Area, AK",
-#>   "Aguada Municipio, PR", "Aguadilla Municipio, PR", "Aguas Buenas Municipio,
-#>   PR", "Arroyo Municipio, PR", "Barceloneta Municipio, PR", "Barranquitas
-#>   Municipio, PR", "Bayamón Municipio, PR", "Caguas Municipio, PR", "Camuy
-#>   Municipio, PR", "Canóvanas Municipio, PR", "Cataño Municipio, PR", "Cayey
-#>   Municipio, PR", "Ceiba Municipio, PR", "Ciales Municipio, PR", "Cidra
-#>   Municipio, PR", "Coamo Municipio, PR", "Corozal Municipio, PR", …, "Cabo Rojo
-#>   Municipio, PR", and "Arecibo Municipio, PR".
+#>   "Yauco Municipio, PR", "Villalba Municipio, PR", "Vega Alta Municipio, PR",
+#>   "Santa Isabel Municipio, PR", "San Sebastián Municipio, PR", "San Lorenzo
+#>   Municipio, PR", "San Juan Municipio, PR", "Salinas Municipio, PR", "Sabana
+#>   Grande Municipio, PR", "Río Grande Municipio, PR", "Quebradillas Municipio,
+#>   PR", "Peñuelas Municipio, PR", "Orocovis Municipio, PR", "Naranjito
+#>   Municipio, PR", "Morovis Municipio, PR", "Las Piedras Municipio, PR", "Lajas
+#>   Municipio, PR", …, "Cabo Rojo Municipio, PR", and "Arecibo Municipio, PR".
 #> ℹ They are marked `cases_source = "not estimated"`.
 #> ℹ 28196 suppressed rows were filled in from state rates.
 #> • The cap of 4 set the value of 2339 rows (8%): the estimate was higher.
@@ -586,14 +586,14 @@ hiv_tract_race <- get_atlas(
 #> ℹ See `attr(x, "no_county_cases")` for each state.
 #> ℹ 314 rows with no count that `impute_suppressed()` couldn't estimate were left
 #>   out of the tract estimates and counted in the remainder with no county.
-#>   Counties: "Valdez-Cordova Census Area, AK", "Aguada Municipio, PR",
-#>   "Aguadilla Municipio, PR", "Aguas Buenas Municipio, PR", "Arroyo Municipio,
-#>   PR", "Barceloneta Municipio, PR", "Barranquitas Municipio, PR", "Bayamón
-#>   Municipio, PR", "Caguas Municipio, PR", "Camuy Municipio, PR", "Canóvanas
-#>   Municipio, PR", "Cataño Municipio, PR", "Cayey Municipio, PR", "Ceiba
-#>   Municipio, PR", "Ciales Municipio, PR", "Cidra Municipio, PR", "Coamo
-#>   Municipio, PR", "Corozal Municipio, PR", …, "Cabo Rojo Municipio, PR", and
-#>   "Arecibo Municipio, PR".
+#>   Counties: "Valdez-Cordova Census Area, AK", "Yauco Municipio, PR", "Villalba
+#>   Municipio, PR", "Vega Alta Municipio, PR", "Santa Isabel Municipio, PR", "San
+#>   Sebastián Municipio, PR", "San Lorenzo Municipio, PR", "San Juan Municipio,
+#>   PR", "Salinas Municipio, PR", "Sabana Grande Municipio, PR", "Río Grande
+#>   Municipio, PR", "Quebradillas Municipio, PR", "Peñuelas Municipio, PR",
+#>   "Orocovis Municipio, PR", "Naranjito Municipio, PR", "Morovis Municipio, PR",
+#>   "Las Piedras Municipio, PR", "Lajas Municipio, PR", …, "Cabo Rojo Municipio,
+#>   PR", and "Arecibo Municipio, PR".
 ```
 
 The tract populations come from ACS table B03002 (Hispanic or Latino
