@@ -38,7 +38,7 @@ jobs:
 
       - name: Upload the rebuilt file
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tract-2010-crosswalk
           path: inst/extdata/tract-2010-crosswalk.csv
