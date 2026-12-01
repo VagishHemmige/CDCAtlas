@@ -43,7 +43,8 @@
 
 <p>Apply <a href="REVIEWING.html">REVIEWING.md</a> first; this file adds what only a pull request review needs.</p>
 <!-- Shared review core: keep this file identical in usRds, sRtr, CDCAtlas
-and CDCLocator, apart from the package name in the title. -->
+and CDCLocator, apart from the package name in the title. A change can start
+in any of them; raise it as an issue in the other three. -->
 <div class="section level2">
 <h2 id="comparison-and-follow-ups">Comparison and follow-ups<a class="anchor" aria-label="anchor" href="#comparison-and-follow-ups"></a></h2>
 <p>Compare a PR with its target using the merge base; a named commit or a recent default-branch change with its parent (for a merge commit, name the parent). Review a connected local folder in place without modifying it (status, staged and unstaged diffs, relevant untracked source); otherwise use an isolated copy and verify the actual default branch. A follow-up review covers the changes since the last reviewed revision, in the context of the whole PR. If history was rewritten (a rebase or force push), check whether the last reviewed head is still an ancestor; if not, name the new merge base and say which changes you reassessed, so target-branch changes are not mixed into the review.</p>
@@ -51,8 +52,9 @@ and CDCLocator, apart from the package name in the title. -->
 </div>
 <div class="section level2">
 <h2 id="depth-checklist">Depth checklist<a class="anchor" aria-label="anchor" href="#depth-checklist"></a></h2>
-<p>Scale depth to what the change does and what depends on it, not its line count; state the scope chosen, run focused checks first and widen them when shared interfaces, scientific calculations, dependencies or observed failures call for it, and do not expand into an unrelated audit. Distinguish failures the PR introduces from existing ones, and report a specific gap when adequate validation is unavailable. Where the change touches them, check:</p>
+<p>Scale depth to what the change does and what depends on it, not its line count; state the scope chosen, run focused checks first and widen them when shared interfaces, scientific calculations, dependencies or observed failures call for it, and do not expand into an unrelated audit. Distinguish failures the PR introduces from existing ones by comparing with the target branch under equivalent conditions where feasible; otherwise say that attribution is uncertain. Report a specific gap when adequate validation is unavailable. Read all changed human-written code and the paths it affects, and name any changed file you did not review. Check a claimed fix on every similar path, not only the example shown. If the PR mixes a feature with unrelated changes, suggest splitting it. Where the change touches them, check:</p>
 <ul><li>Callers and return contracts: who calls the changed code, what they rely on (columns, types, attributes, classes, row counts), and joins downstream. Whether the design fits existing APIs or duplicates them; a documented, intentional interface change can be fine during development, accidental breakage is a defect.</li>
+<li>Documentation and automation: help pages, articles, README and NEWS that describe the changed behavior, and workflows or scripts that run it.</li>
 <li>Edge cases derived independently of the implementation: zero rows, one row, <code>NA</code>, sentinel strings such as <code>"."</code> or <code>""</code>, duplicate keys and join cardinality, boundaries of date and value ranges.</li>
 <li>Dependency versions: every newly used function, argument or syntax works at the minimum version in DESCRIPTION. Exercise it at that version, or report the exact compatibility gap. A change can exceed the minimum without editing DESCRIPTION.</li>
 <li>Tests: whether each test would fail if the bug returned, whether expected values have a basis other than the code, whether mocks sit at a real boundary, and what is skipped. Passing tests can encode wrong assumptions.</li>
