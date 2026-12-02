@@ -10,12 +10,12 @@
 # branch. Both run only on an open pull request from this repository.
 # Only the repository owner or members can trigger them. They run the PR's code,
 # so use them only on PRs you trust.
-# The commit they push comes from github-actions[bot]. GitHub holds the
-# workflow runs for that commit (R CMD check, coverage, document-check, the
-# site build) as "action_required" until someone with write access approves
-# them on the pull request. Automated reviews run outside GitHub Actions, so
-# they are not held, and the review gate sets its statuses on the commit once
-# they arrive.
+# They commit under the commenter's name but push with GITHUB_TOKEN, as
+# github-actions[bot]. GitHub holds the workflow runs for that commit (R CMD
+# check, coverage, document-check, the site build) as "action_required" until
+# someone with write access approves them on the pull request. Automated
+# reviews run outside GitHub Actions, so they are not held, and the review gate
+# sets its statuses on the commit once they arrive.
 # GitHub runs comment-triggered workflows from the default branch, so this
 # works only after it is merged to master.
 on:
