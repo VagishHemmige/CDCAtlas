@@ -324,18 +324,20 @@ test_that("HIV diagnoses are released for the latest stored year", {
   # CDC releases HIV prevalence later than diagnoses, so get_atlas() can warn
   # that it returned no rows for an indicator-year (HIV prevalence 2025 in
   # November 2026, #149). live_without_unreleased_warning() muffles that
-  # warning, and the returned rows are checked instead: only HIV prevalence
-  # may be missing. Any other warning still reaches the test.
+  # warning, and the returned rows are checked instead: every row is for the
+  # requested year, the nation and one of the two HIV indicators, and only
+  # HIV prevalence may be missing. Any other warning still reaches the test.
   local_mocked_bindings(.request_atlas = .request_atlas_internal)
   latest <- .latest_atlas_year()
   out <- live_without_unreleased_warning(get_atlas("hiv", "national", latest))
   returned <- unique(as.character(out$indicator))
+  expect_in(returned, c("HIV diagnoses", "HIV prevalence"))
+  expect_equal(unique(as.numeric(out$year)), latest)
+  expect_equal(unique(as.character(out$geography)), "United States")
   missing <- setdiff(c("HIV diagnoses", "HIV prevalence"), returned)
   expect_in(missing, "HIV prevalence")
-  if (length(missing) > 0) {
-    message(
-      "HIV prevalence ", latest, " not released yet; checked diagnoses only."
-    )
+  if (identical(missing, "HIV prevalence")) {
+    message("No national HIV prevalence row returned for ", latest, ".")
   }
   diagnoses <- out[out$indicator == "HIV diagnoses", ]
 
