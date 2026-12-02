@@ -1,5 +1,5 @@
-# Fails when the committed man/, NAMESPACE or DESCRIPTION's RoxygenNote do not
-# match what roxygen2 generates from R/. Fix by commenting `/document` on the PR
+# Fails when the committed man/, NAMESPACE or DESCRIPTION's
+# Config/roxygen2/version field do not match what roxygen2 generates from R/. Fix by commenting `/document` on the PR
 # (see pr-commands.yaml) or by running devtools::document() locally.
 # This workflow never commits.
 on:
