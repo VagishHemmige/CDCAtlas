@@ -7,8 +7,8 @@
 surveillance data from the CDC’s **AtlasPlus** platform.
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/VagishHemmige/CDCAtlas/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/VagishHemmige/CDCAtlas/actions/workflows/R-CMD-check.yaml)
 
+[![R-CMD-check](https://github.com/VagishHemmige/CDCAtlas/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/VagishHemmige/CDCAtlas/actions/workflows/R-CMD-check.yaml)
 ![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
@@ -46,15 +46,15 @@ notice. This package aims for safe and respectful usage:
 - **caches responses** on disk to reduce server traffic
 - passes on CDC’s own error message when a request fails
 
-It also estimates counts below the county level. CDC publishes many counts
-only by county, and suppresses small ones. CDCAtlas can:
+It also estimates counts below the county level. CDC publishes many
+counts only by county, and suppresses small ones. CDCAtlas can:
 
 - fill in suppressed county counts from the state’s rate
   (`impute_suppressed()`);
 - report the cases in each state’s total that no county accounts for
   (`no_county_cases()`);
-- share county counts across Census tracts or block groups in proportion to
-  their population (`extrapolate_from_county()`).
+- share county counts across Census tracts or block groups in proportion
+  to their population (`extrapolate_from_county()`).
 
 These are modelled estimates, not CDC data. See [Extrapolation to
 tracts](https://vagishhemmige.github.io/CDCAtlas/articles/extrapolation.html)
