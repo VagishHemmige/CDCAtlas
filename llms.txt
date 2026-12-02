@@ -3,10 +3,6 @@
 `CDCAtlas` is an R package for retrieving selected public health
 surveillance data from the CDC’s **AtlasPlus** platform.
 
-![Lifecycle:
-experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)![License:
-MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-
 ## What is the CDC Atlas database?
 
 **AtlasPlus** is an interactive CDC data tool that provides access to
