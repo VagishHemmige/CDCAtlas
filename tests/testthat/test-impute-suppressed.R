@@ -250,6 +250,28 @@ test_that("the rate columns are returned unchanged on every row (#157)", {
   }
 })
 
+test_that("fitted rows keep the rate columns unchanged too (#157)", {
+  local_fake_sources(
+    state = fake_state_atlas(stratify_by = "sex"),
+    county_unstratified = fake_county_unstratified()
+  )
+  for (rate_without_count in c(FALSE, TRUE)) {
+    label <- paste("rate_without_count =", rate_without_count)
+    county <- with_fake_rates(
+      fake_county_atlas(stratify_by = "sex", suppressed = "01003"),
+      rate_without_count = rate_without_count
+    )
+    out <- suppressMessages(impute_suppressed(county, fit_to = "county_total"))
+
+    # The suppressed rows were fitted, so their rates had the chance to
+    # change.
+    fitted <- out$fips == "01003"
+    expect_equal(sum(fitted), 4, label = label)
+    expect_equal(unique(out$cases_source[fitted]), "county_fit", label = label)
+    expect_identical(out[rate_columns], county[rate_columns], label = label)
+  }
+})
+
 test_that("published rows keep CDC's rate exactly, whatever is dropped (#157)", {
   local_fake_sources()
   # Row order: 01001 and 01003 for diagnoses, then for prevalence. Rates are
