@@ -152,11 +152,12 @@ The rate columns (\code{rate100000}, \code{lowerci_rate} and \code{upperci_rate}
 returned exactly as they are in \code{x}: CDC's published values, never
 recomputed from a filled-in or fitted count. A row whose count CDC
 suppressed keeps whatever rate CDC gave it, which is normally none, so
-it usually has an estimated count beside a missing rate: dropping rows
-with a missing \code{rate100000} drops the filled-in rows too. With
-\code{population = "acs"} a filled-in count also rests on a different
-population from CDC's rates. \code{\link[=extrapolate_from_county]{extrapolate_from_county()}} doesn't carry
-the rate columns.
+it usually has an estimated count beside a missing rate, and dropping
+rows with a missing \code{rate100000} drops those rows too. Use
+\code{cases_source}, not the rate, to tell filled-in rows apart. With
+\code{method = "state_rate"} and \code{population = "acs"}, a filled-in count also
+rests on a different population from CDC's rates.
+\code{\link[=extrapolate_from_county]{extrapolate_from_county()}} doesn't carry the rate columns.
 \code{cap}, \code{floor}, \code{population} and \code{unestimated} apply only to
 \code{"state_rate"}. \code{\link[=no_county_cases]{no_county_cases()}} and \code{\link[=extrapolate_from_county]{extrapolate_from_county()}} use
 \code{cases} and ignore \code{cases_uncapped}.

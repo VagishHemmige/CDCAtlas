@@ -138,11 +138,12 @@
 #'   returned exactly as they are in `x`: CDC's published values, never
 #'   recomputed from a filled-in or fitted count. A row whose count CDC
 #'   suppressed keeps whatever rate CDC gave it, which is normally none, so
-#'   it usually has an estimated count beside a missing rate: dropping rows
-#'   with a missing `rate100000` drops the filled-in rows too. With
-#'   `population = "acs"` a filled-in count also rests on a different
-#'   population from CDC's rates. [extrapolate_from_county()] doesn't carry
-#'   the rate columns.
+#'   it usually has an estimated count beside a missing rate, and dropping
+#'   rows with a missing `rate100000` drops those rows too. Use
+#'   `cases_source`, not the rate, to tell filled-in rows apart. With
+#'   `method = "state_rate"` and `population = "acs"`, a filled-in count also
+#'   rests on a different population from CDC's rates.
+#'   [extrapolate_from_county()] doesn't carry the rate columns.
 #'   `cap`, `floor`, `population` and `unestimated` apply only to
 #'   `"state_rate"`. [no_county_cases()] and [extrapolate_from_county()] use
 #'   `cases` and ignore `cases_uncapped`.
