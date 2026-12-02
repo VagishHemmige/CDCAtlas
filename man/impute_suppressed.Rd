@@ -148,6 +148,15 @@ message counts the county groups fitted and not fitted, by reason, and
 the cap and floor message counts only rows filled in by the state rate.
 
 \code{data_status} is unchanged, so suppressed rows can still be identified.
+The rate columns (\code{rate100000}, \code{lowerci_rate} and \code{upperci_rate}) are
+returned exactly as they are in \code{x}: CDC's published values, never
+recomputed from a filled-in or fitted count. A row whose count CDC
+suppressed keeps whatever rate CDC gave it, which is normally none, so
+it usually has an estimated count beside a missing rate: dropping rows
+with a missing \code{rate100000} drops the filled-in rows too. With
+\code{population = "acs"} a filled-in count also rests on a different
+population from CDC's rates. \code{\link[=extrapolate_from_county]{extrapolate_from_county()}} doesn't carry
+the rate columns.
 \code{cap}, \code{floor}, \code{population} and \code{unestimated} apply only to
 \code{"state_rate"}. \code{\link[=no_county_cases]{no_county_cases()}} and \code{\link[=extrapolate_from_county]{extrapolate_from_county()}} use
 \code{cases} and ignore \code{cases_uncapped}.
